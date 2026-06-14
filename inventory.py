@@ -9,6 +9,7 @@ from storage import (
     init_inventory,
 )
 from config import SAFETY_THRESHOLDS, MATERIAL_UNITS, MATERIAL_CATEGORIES
+from date_utils import parse_date, today_str
 
 
 def stock_in(material_name, supplier, batch_no, quantity, unit_price, inbound_date=None):
@@ -20,7 +21,9 @@ def stock_in(material_name, supplier, batch_no, quantity, unit_price, inbound_da
         raise ValueError("单价必须大于0")
 
     if inbound_date is None:
-        inbound_date = datetime.now().strftime('%Y-%m-%d')
+        inbound_date = today_str()
+    else:
+        inbound_date = parse_date(inbound_date)
 
     inventory = get_inventory()
     current = inventory.get(material_name, {'quantity': 0.0, 'unit_price': 0.0})
@@ -71,7 +74,9 @@ def stock_out(material_name, team, usage_location, quantity, outbound_date=None)
         )
 
     if outbound_date is None:
-        outbound_date = datetime.now().strftime('%Y-%m-%d')
+        outbound_date = today_str()
+    else:
+        outbound_date = parse_date(outbound_date)
 
     unit_price = current['unit_price']
     total_cost = round(quantity * unit_price, 2)
